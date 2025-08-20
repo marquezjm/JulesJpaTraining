@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>JPA Training</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body { padding-bottom: 5rem; }
+        .code-block {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 class="my-4">JPA Training: Understanding Entities and Relationships</h1>
+    <p class="lead">This page breaks down how we use the Java Persistence API (JPA) in this project to map our Java objects to database tables.</p>
+    <a th:href="@{/}" class="btn btn-primary mb-4">Back to Home</a>
+
+    <hr>
+
+    <h2>Core Concept: What is JPA?</h2>
+    <p>JPA is a specification that describes how to manage relational data in Java applications. It allows us to work with our database using plain Java objects (POJOs) without writing boilerplate SQL code. The implementation we are using is Hibernate, which is the default for Spring Data JPA.</p>
+
+    <hr>
+
+    <h2>JPA Annotations (Decorators)</h2>
+    <p>We use annotations to "decorate" our model classes, telling JPA how they should be mapped to the database. Here are the key ones used in this project:</p>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@Entity</code></h5>
+            <p class="card-text">This is the most important annotation. It marks a class as a JPA entity, meaning it corresponds to a table in the database.</p>
+            <pre class="code-block"><code>@Entity
+public class User { ... }</code></pre>
+        </div>
+    </div>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@Table(name = "...")</code></h5>
+            <p class="card-text">While not strictly necessary (JPA can infer the table name from the class name), this annotation gives us explicit control over the table's name.</p>
+            <pre class="code-block"><code>@Table(name = "users")
+public class User { ... }</code></pre>
+        </div>
+    </div>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@Id</code> and <code>@GeneratedValue</code></h5>
+            <p class="card-text"><code>@Id</code> marks a field as the primary key for the table. <code>@GeneratedValue</code> tells JPA how to generate the value for that key. <code>strategy = GenerationType.IDENTITY</code> means we are letting the database handle the auto-incrementing of the ID.</p>
+            <pre class="code-block"><code>@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;</code></pre>
+        </div>
+    </div>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@Column(...)</code></h5>
+            <p class="card-text">This annotation lets us specify properties of the column for a given field. For example, we can make it non-nullable or unique.</p>
+            <pre class="code-block"><code>@Column(nullable = false, unique = true)
+private String username;</code></pre>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>JPA Relationships</h2>
+    <p>Relationships define how entities are connected to each other. In our project, we have a <strong>Many-to-Many</strong> relationship between Users and Courses: a user can enroll in many courses, and a course can have many users.</p>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@ManyToMany</code> and <code>@JoinTable</code></h5>
+            <p class="card-text">This is how we define the relationship in our <code>User</code> entity. A many-to-many relationship requires a third table, often called a "join table," to link the primary keys of the two related entities. We define this using <code>@JoinTable</code>.</p>
+            <ul>
+                <li><code>name = "user_courses"</code>: The name of our join table.</li>
+                <li><code>joinColumns = @JoinColumn(name = "user_id")</code>: This defines the foreign key column in the join table that refers to the primary key of the owning entity (the <code>User</code> class).</li>
+                <li><code>inverseJoinColumns = @JoinColumn(name = "course_id")</code>: This defines the foreign key column for the other side of the relationship (the <code>Course</code> class).</li>
+            </ul>
+            <pre class="code-block"><code>// In User.java
+@ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+@JoinTable(
+    name = "user_courses",
+    joinColumns = @JoinColumn(name = "user_id"),
+    inverseJoinColumns = @JoinColumn(name = "course_id")
+)
+private Set&lt;Course&gt; courses = new HashSet&lt;&gt;();</code></pre>
+
+            <p class="card-text mt-3">On the other side of the relationship, in the <code>Course</code> entity, we use the <code>mappedBy</code> attribute. This tells JPA that the relationship is already defined and managed by the <code>courses</code> field in the <code>User</code> entity. This makes the <code>User</code> entity the "owner" of the relationship.</p>
+            <pre class="code-block"><code>// In Course.java
+@ManyToMany(mappedBy = "courses")
+private Set&lt;User&gt; users = new HashSet&lt;&gt;();</code></pre>
+        </div>
+    </div>
+
+    <h3 class="mt-4">Other Relationship Types</h3>
+    <p>While not used in this project, here are the other common relationship types in JPA:</p>
+    <ul>
+        <li><strong><code>@OneToOne</code></strong>: One instance of an entity is related to exactly one instance of another. Example: A <code>User</code> has one <code>UserProfile</code>.</li>
+        <li><strong><code>@OneToMany</code></strong>: One instance of an entity is related to many instances of another. Example: One <code>Author</code> can write many <code>Book</code>s. This is the other side of a <code>@ManyToOne</code> relationship.</li>
+        <li><strong><code>@ManyToOne</code></strong>: Many instances of an entity are related to one instance of another. Example: Many <code>Book</code>s can be written by one <code>Author</code>.</li>
+    </ul>
+
+    <a th:href="@{/}" class="btn btn-primary mt-4">Back to Home</a>
+</div>
+</body>
+</html>
