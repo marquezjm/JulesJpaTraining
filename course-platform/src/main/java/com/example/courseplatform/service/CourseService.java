@@ -21,4 +21,8 @@ public class CourseService {
     public Optional<Course> findById(Long id) {
         return courseRepository.findById(id);
     }
+
+    public Optional<Course> findCourseWithDetails(Long id) {
+        return courseRepository.findByIdWithDetails(id);
+    }
 }

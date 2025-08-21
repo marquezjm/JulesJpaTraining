@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${course.name}">Course Details</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1 th:text="${course.name}">Course Name</h1>
+        <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+    </div>
+
+    <p th:text="${course.description}">Course Description</p>
+
+    <hr>
+
+    <div id="modules">
+        <div th:each="module : ${course.modules}" class="card mb-3">
+            <div class="card-header">
+                <h4 th:text="${module.name}">Module Name</h4>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li th:each="topic : ${module.topics}" class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 th:text="${topic.name}" th:classappend="${completedTopicIds.contains(topic.id)} ? 'completed' : ''">Topic Name</h5>
+                        <p>
+                            <a th:href="${topic.contentUrl}" target="_blank">View Content (Video/PDF)</a>
+                        </p>
+                        <div th:if="${!topic.downloadables.isEmpty()}">
+                            <strong>Downloads:</strong>
+                            <ul>
+                                <li th:each="download : ${topic.downloadables}">
+                                    <a th:href="${download.url}" th:text="${download.name}" target="_blank">Downloadable File</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div th:if="!${completedTopicIds.contains(topic.id)}">
+                        <form th:action="@{/courses/topics/{topicId}/complete(topicId=${topic.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Mark as Complete</button>
+                        </form>
+                    </div>
+                    <div th:if="${completedTopicIds.contains(topic.id)}">
+                        <span class="badge badge-pill badge-success">&check; Completed</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

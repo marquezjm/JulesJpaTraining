@@ -17,7 +17,6 @@ public class UserService {
 
     public User save(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        // By default, new users get the 'USER' role.
         user.setRoles("ROLE_USER");
         return userRepository.save(user);
     }

@@ -99,13 +99,60 @@ private Set&lt;User&gt; users = new HashSet&lt;&gt;();</code></pre>
         </div>
     </div>
 
-    <h3 class="mt-4">Other Relationship Types</h3>
-    <p>While not used in this project, here are the other common relationship types in JPA:</p>
-    <ul>
-        <li><strong><code>@OneToOne</code></strong>: One instance of an entity is related to exactly one instance of another. Example: A <code>User</code> has one <code>UserProfile</code>.</li>
-        <li><strong><code>@OneToMany</code></strong>: One instance of an entity is related to many instances of another. Example: One <code>Author</code> can write many <code>Book</code>s. This is the other side of a <code>@ManyToOne</code> relationship.</li>
-        <li><strong><code>@ManyToOne</code></strong>: Many instances of an entity are related to one instance of another. Example: Many <code>Book</code>s can be written by one <code>Author</code>.</li>
-    </ul>
+    <hr>
+
+    <h2 class="mt-4">Advanced Relationships</h2>
+    <p>With the addition of modules and topics, we now have more examples of relationships in our project.</p>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title"><code>@OneToMany</code> and <code>@ManyToOne</code></h5>
+            <p class="card-text">This is the most common type of relationship. We use it to model the hierarchy of our courses. A `Course` has a one-to-many relationship with `Module`, and a `Module` has a one-to-many relationship with `Topic`.</p>
+            <p>The "one" side of the relationship (e.g., `Course`) has a collection of the "many" side (`List&lt;Module&gt;`). The "many" side (e.g., `Module`) has a single reference back to the "one" side (`Course`).</p>
+            <ul>
+                <li><code>@OneToMany(mappedBy = "course", ...)</code>: On the `Course` side, this indicates that the `course` field in the `Module` entity owns and manages this relationship.</li>
+                <li><code>@ManyToOne</code>: On the `Module` side, this defines the reference back to the `Course`.</li>
+                <li><code>@JoinColumn(name = "course_id")</code>: This specifies the foreign key column in the `modules` table.</li>
+            </ul>
+            <pre class="code-block"><code>// In Course.java
+@OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+private List&lt;Module&gt; modules = new ArrayList&lt;&gt;();
+
+// In Module.java
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "course_id", nullable = false)
+private Course course;</code></pre>
+        </div>
+    </div>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title">Pattern: Many-to-Many with Extra Data</h5>
+            <p class="card-text">How do we track a user's progress for a specific topic? A simple <code>@ManyToMany</code> between `User` and `Topic` is not enough, because we need to store *when* the topic was completed. The solution is to create a dedicated entity that sits in the middle, often called a "join entity".</p>
+            <p>Our <code>TopicProgress</code> entity serves this purpose. It links a `User` and a `Topic` and adds extra information (the `completedAt` timestamp).</p>
+            <ul>
+                <li>The <code>TopicProgress</code> entity has a <code>@ManyToOne</code> relationship to `User`.</li>
+                <li>It also has a <code>@ManyToOne</code> relationship to `Topic`.</li>
+                <li>The `User` and `Topic` entities then have a <code>@OneToMany</code> relationship back to `TopicProgress`.</li>
+            </ul>
+            <pre class="code-block"><code>// In TopicProgress.java
+@Entity
+public class TopicProgress {
+    @Id // ...
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "topic_id")
+    private Topic topic;
+
+    private LocalDateTime completedAt;
+    // ...
+}</code></pre>
+        </div>
+    </div>
 
     <a th:href="@{/}" class="btn btn-primary mt-4">Back to Home</a>
 </div>

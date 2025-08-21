@@ -27,15 +27,18 @@
     <h2>Available Courses</h2>
     <div class="row">
         <div class="col-md-4" th:each="course : ${courses}">
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title" th:text="${course.name}">Course Name</h5>
-                    <p class="card-text" th:text="${course.description}">Course Description</p>
-                    <form sec:authorize="isAuthenticated()" th:action="@{/courses/{courseId}/enroll(courseId=${course.id})}" method="post">
-                        <button type="submit" class="btn btn-success">Enroll</button>
-                    </form>
+            <a th:href="@{/courses/{id}(id=${course.id})}" class="text-decoration-none text-dark">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${course.name}">Course Name</h5>
+                        <p class="card-text" th:text="${course.description}">Course Description</p>
+                        <div sec:authorize="isAuthenticated()">
+                             <!-- This form is now just for show on the index, real enrollment is on detail page -->
+                            <button disabled class="btn btn-success">View Details & Enroll</button>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 </div>

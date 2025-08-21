@@ -3,6 +3,8 @@ package com.example.courseplatform.model;
 import jakarta.persistence.*;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "users")
@@ -27,6 +29,9 @@ public class User {
         inverseJoinColumns = @JoinColumn(name = "course_id")
     )
     private Set<Course> courses = new HashSet<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TopicProgress> topicProgresses = new ArrayList<>();
 
     // Getters and Setters
     public Long getId() {
@@ -77,5 +82,13 @@ public class User {
     public void removeCourse(Course course) {
         this.courses.remove(course);
         course.getUsers().remove(this);
+    }
+
+    public List<TopicProgress> getTopicProgresses() {
+        return topicProgresses;
+    }
+
+    public void setTopicProgresses(List<TopicProgress> topicProgresses) {
+        this.topicProgresses = topicProgresses;
     }
 }
